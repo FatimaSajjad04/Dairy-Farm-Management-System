@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.Font?>
+
+<ScrollPane style="-fx-background-color: transparent;" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.dfms.dairy_farm_management_system.controllers.ClientsSuppliersController">
+    <stylesheets>
+        <URL value="@../../../style/style.css" />
+        <URL value="@../../../style/tab_pane.css" />
+        <URL value="@../../../style/table_view.css" />
+    </stylesheets>
+    <VBox styleClass="main_content">
+        <Label styleClass="header" text="Clients &amp; Suppliers" textAlignment="CENTER">
+            <font>
+                <Font name="System Bold" size="24.0" />
+            </font>
+            <VBox.margin>
+                <Insets bottom="10.0" />
+            </VBox.margin>
+        </Label>
+
+        <Pane>
+            <VBox.margin>
+                <Insets bottom="10.0" />
+            </VBox.margin>
+            <Rectangle arcHeight="5.0" fill="#00A300" height="3.0" layoutX="-1.0" layoutY="6.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="500.0" />
+            <Rectangle arcHeight="5.0" fill="#00A300" height="14.0" layoutX="26.0" stroke="BLACK" strokeType="INSIDE" strokeWidth="0.0" width="14.0" />
+        </Pane>
+
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <!-- Clients Tab -->
+            <Tab text="Clients">
+                <VBox styleClass="main_content">
+                    <Label styleClass="sub_header" text="Manage your clients here" textAlignment="CENTER">
+                        <font>
+                            <Font size="18.0" />
+                        </font>
+                        <VBox.margin>
+                            <Insets bottom="10.0" />
+                        </VBox.margin>
+                    </Label>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <VBox.margin>
+                            <Insets bottom="10.0" />
+                        </VBox.margin>
+
+                        <TextField fx:id="search_input_client" onKeyReleased="#search_client" prefHeight="40.0" prefWidth="360.0" promptText="Search for client..." styleClass="text-field-search">
+                            <padding>
+                                <Insets left="10.0" />
+                            </padding>
+                        </TextField>
+
+                        <Button mnemonicParsing="false" styleClass="btn-search">
+                            <graphic>
+                                <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                    <Image url="@../../../icons/search.png" />
+                                </ImageView>
+                            </graphic>
+                            <HBox.margin>
+                                <Insets left="-54.0" />
+                            </HBox.margin>
+                        </Button>
+
+                        <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                            <ComboBox fx:id="export_combo" promptText="Export" styleClass="combo_box" />
+                            <Button fx:id="refresh_table_btn" onMousePressed="#refreshTable" styleClass="button-add" text="Refresh">
+                                <graphic>
+                                    <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../../icons/refresh.png" />
+                                    </ImageView>
+                                </graphic>
+                                <HBox.margin>
+                                    <Insets right="10.0" />
+                                </HBox.margin>
+                            </Button>
+                            <Button onMousePressed="#openAddClient" styleClass="button-add" text="New client" textAlignment="CENTER">
+                                <graphic>
+                                    <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../../icons/add_user.png" />
+                                    </ImageView>
+                                </graphic>
+                            </Button>
+                        </HBox>
+                    </HBox>
+
+                    <TableView fx:id="TableClient">
+                        <columns>
+                            <TableColumn fx:id="colidClient" prefWidth="60.0" text="ID" />
+                            <TableColumn fx:id="colnameClient" prefWidth="150.0" text="Name" />
+                            <TableColumn fx:id="coltypeClient" prefWidth="150.0" text="Type" />
+                            <TableColumn fx:id="colemailClient" prefWidth="150.0" text="Email" />
+                            <TableColumn fx:id="colcontactClient" prefWidth="150.0" text="Contact" />
+                            <TableColumn fx:id="actionClient" prefWidth="155.33" text="Actions" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- Suppliers Tab -->
+            <Tab text="Suppliers">
+                <VBox styleClass="main_content">
+                    <Label styleClass="sub_header" text="Manage your suppliers here" textAlignment="CENTER">
+                        <font>
+                            <Font size="18.0" />
+                        </font>
+                        <VBox.margin>
+                            <Insets bottom="10.0" />
+                        </VBox.margin>
+                    </Label>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <VBox.margin>
+                            <Insets bottom="10.0" />
+                        </VBox.margin>
+
+                        <TextField fx:id="search_input_supplier" onKeyReleased="#search_supplier" prefHeight="40.0" prefWidth="360.0" promptText="Search for suppliers..." styleClass="text-field-search">
+                            <padding>
+                                <Insets left="10.0" />
+                            </padding>
+                        </TextField>
+
+                        <Button mnemonicParsing="false" styleClass="btn-search">
+                            <graphic>
+                                <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
+                                    <Image url="@../../../icons/search.png" />
+                                </ImageView>
+                            </graphic>
+                            <HBox.margin>
+                                <Insets left="-54.0" />
+                            </HBox.margin>
+                        </Button>
+
+                        <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                            <ComboBox fx:id="export_combo_sup" promptText="Export" styleClass="combo_box" />
+                            <Button fx:id="refresh_tableSup_btn" onMousePressed="#refreshTableSupplier" styleClass="button-add" text="Refresh">
+                                <graphic>
+                                    <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../../icons/refresh.png" />
+                                    </ImageView>
+                                </graphic>
+                                <HBox.margin>
+                                    <Insets right="10.0" />
+                                </HBox.margin>
+                            </Button>
+                            <Button onMousePressed="#openAddSupplier" styleClass="button-add" text="New supplier" textAlignment="CENTER">
+                                <graphic>
+                                    <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                                        <Image url="@../../../icons/add_user.png" />
+                                    </ImageView>
+                                </graphic>
+                            </Button>
+                        </HBox>
+                    </HBox>
+
+                    <TableView fx:id="TableSupplier">
+                        <columns>
+                            <TableColumn fx:id="colidSupplier" prefWidth="60.0" text="ID" />
+                            <TableColumn fx:id="colnameSupplier" prefWidth="150.0" text="Name" />
+                            <TableColumn fx:id="coltypeSupplier" prefWidth="150.0" text="Product Type" />
+                            <TableColumn fx:id="colcontactSupplier" prefWidth="150.0" text="Contact" />
+                            <TableColumn fx:id="coladdressSupplier" prefWidth="150.0" text="Address" />
+                            <TableColumn fx:id="colactionSupplier" prefWidth="155.33" text="Actions" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </VBox>
+</ScrollPane>

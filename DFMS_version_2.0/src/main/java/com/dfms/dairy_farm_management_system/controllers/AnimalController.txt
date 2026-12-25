@@ -1,0 +1,764 @@
+package com.dfms.dairy_farm_management_system.controllers;
+
+import com.dfms.dairy_farm_management_system.Main;
+import com.dfms.dairy_farm_management_system.connection.DBConfig;
+import com.dfms.dairy_farm_management_system.controllers.pop_ups_controllers.*;
+import com.dfms.dairy_farm_management_system.models.*;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.fxml.Initializable;
+
+import java.io.IOException;
+import java.net.URL;
+import java.sql.*;
+import java.util.Optional;
+import java.util.ResourceBundle;
+
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.*;
+import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
+import javafx.util.Callback;
+
+import static com.dfms.dairy_farm_management_system.helpers.Helper.*;
+import static com.dfms.dairy_farm_management_system.connection.DBConfig.*;
+
+public class AnimalMonitorController implements Initializable {
+    // Health Record tab (was Health status tab)
+    // Health Record tab
+    @FXML
+    TextField healthRecordSearch;
+    @FXML
+    Button healthRecordSearchButton;
+    @FXML
+    Button newRecordButton;
+    @FXML
+    TableView<HealthRecord> healthRecordTable;
+    @FXML
+    TableColumn<HealthRecord, String> AnimalIdCol;
+    @FXML
+    TableColumn<HealthRecord, String> diagnosisCol;
+    @FXML
+    TableColumn<HealthRecord, String> treatmentCol;
+    @FXML
+    TableColumn<HealthRecord, Date> visitDateCol;
+    @FXML
+    TableColumn<HealthRecord, String> healthRecordActionsCol;
+
+    // Breeding Record tab
+    @FXML
+    TextField breedingRecordSearch;
+    @FXML
+    Button breedingRecordSearchButton;
+    @FXML
+    Button newBreedingRecordButton;
+    @FXML
+    TableView<BreedingRecord> breedingRecordTable;
+    @FXML
+    TableColumn<BreedingRecord, String> motherIdCol;
+    @FXML
+    TableColumn<BreedingRecord, String> fatherIdCol;
+    @FXML
+    TableColumn<BreedingRecord, Date> serviceDateCol;
+    @FXML
+    TableColumn<BreedingRecord, Date> expectedDeliveryDateCol;
+    @FXML
+    TableColumn<BreedingRecord, String> breedingTypeCol;
+    @FXML
+    TableColumn<BreedingRecord, String> breedingRecordActionsCol;
+
+
+    //Vaccine tab
+    @FXML
+    TextField vaccineSearch;
+    @FXML
+    Button vaccineSearchButton;
+    @FXML
+    Button newVaccinationButton;
+    @FXML
+    TableView<Vaccination> vaccinationTable;
+    @FXML
+    TableColumn<Vaccination, String> animalIdCol;
+    @FXML
+    TableColumn<Vaccination, String> vaccineNameCol;
+    @FXML
+    TableColumn<Vaccination, String> ResponsibleNameCol;
+    @FXML
+    TableColumn<Vaccination, String> vaccinationDateCol;
+    @FXML
+    TableColumn<Vaccination, String> vaccinationActions;
+
+    // Feed Schedule tab
+    @FXML
+    Button FeedScheduleSearchButton;
+    @FXML
+    Button newFeedScheduleButton;
+    @FXML
+    TextField FeedScheduleSearch;
+    @FXML
+    TableView<FeedSchedule> FeedScheduleTable;
+    @FXML
+    TableColumn<FeedSchedule, String> animalIdColFS;
+    @FXML
+    TableColumn<FeedSchedule, String> feedNameColFS;
+    @FXML
+    TableColumn<FeedSchedule, Date> dateColFS;
+    @FXML
+    TableColumn<FeedSchedule, Double> quantityColFS;
+    @FXML
+    TableColumn<FeedSchedule, String> employeeColFS;
+    @FXML
+    TableColumn<FeedSchedule, String> timeSlotColFS;
+    @FXML
+    TableColumn<FeedSchedule, String> feedScheduleActionsCol;
+
+    boolean isSearchingForRecords = false;
+    boolean isSearchingForBreedingRecords = false;
+    boolean isSearchingForVaccinations = false;
+    boolean isSearchingForFeedSchedules = false;
+
+    @Override
+    public void initialize(URL url, ResourceBundle resourceBundle) {
+        displayHealthRecords(getHealthRecords());
+        displayBreedingRecords(getBreedingRecords());
+        displayVaccinations(getVaccinations());
+        displayFeedSchedules(getFeedSchedules());
+    }
+
+    // Health Record logic
+    public ObservableList<HealthRecord> getHealthRecords() {
+        ObservableList<HealthRecord> records = FXCollections.observableArrayList();
+        String query = "SELECT * FROM `HealthRecords`";
+        try {
+            Connection connection = DBConfig.getConnection();
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(query);
+            while (resultSet.next()) {
+                HealthRecord record = new HealthRecord();
+                record.setHealthRecord_id(resultSet.getInt("HealthRecord_id"));
+                record.setAnimal_id(resultSet.getInt("Animal_id"));
+                record.setVisitDate(resultSet.getDate("VisitDate"));
+                record.setDiagnosis(resultSet.getString("Diagnosis"));
+                record.setTreatment(resultSet.getString("Treatment"));
+                record.setEmployee_id(resultSet.getInt("Employee_id"));
+                record.setNextCheckupDate(resultSet.getDate("NextCheckupDate"));
+                record.setCreated_at(resultSet.getTimestamp("created_at"));
+                record.setUpdated_at(resultSet.getTimestamp("updated_at"));
+                records.add(record);
+            }
+        } catch (Exception e) {
+            displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+        } finally {
+            disconnect();
+        }
+        return records;
+    }
+
+
+    public void displayHealthRecords(ObservableList<HealthRecord> records) {
+        AnimalIdCol.setCellValueFactory(new PropertyValueFactory<>("Animal_id"));
+        diagnosisCol.setCellValueFactory(new PropertyValueFactory<>("Diagnosis"));
+        treatmentCol.setCellValueFactory(new PropertyValueFactory<>("Treatment"));
+        visitDateCol.setCellValueFactory(new PropertyValueFactory<>("VisitDate"));
+
+        Callback<TableColumn<HealthRecord, String>, TableCell<HealthRecord, String>> cellFactory = param -> new TableCell<>() {
+            final Button editBtn = createButton("/images/edit.png");
+            final Button deleteBtn = createButton("/images/delete.png");
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    HBox buttons = new HBox(5, editBtn, deleteBtn);
+                    buttons.setAlignment(Pos.CENTER);
+                    setGraphic(buttons);
+
+                    deleteBtn.setOnAction(e -> handleDeleteHealthRecord(getIndex(), records));
+                    editBtn.setOnAction(e -> handleEditHealthRecord(getIndex(), records));
+                }
+
+                private void setupButton (Button btn, Image img){
+                    btn.setStyle("-fx-background-color: transparent;-fx-cursor: hand;-fx-size:15px;");
+                    ImageView iv = new ImageView(img);
+                    iv.setPreserveRatio(true);
+                    iv.setSmooth(true);
+                    iv.setCache(true);
+                    btn.setGraphic(iv);
+                }
+
+                private void setupButtonActions (HBox managebtn){
+                    managebtn.setStyle("-fx-alignment:center");
+                    HBox.setMargin(edit_btn, new Insets(1, 1, 0, 3));
+                    HBox.setMargin(delete_btn, new Insets(1, 1, 0, 2));
+                    HBox.setMargin(view_details_btn, new Insets(1, 1, 0, 1));
+
+                    delete_btn.setOnMouseClicked((MouseEvent event) -> handleDelete(event));
+                    edit_btn.setOnMouseClicked((MouseEvent event) -> handleEdit(event));
+                }
+
+                private void handleDeleteHealthRecord ( int index, ObservableList<HealthRecord > records){
+                    HealthRecord record = records.get(index);
+                    Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete this health record?", ButtonType.YES, ButtonType.NO);
+                    alert.showAndWait().ifPresent(response -> {
+                        if (response == ButtonType.YES) {
+                            record.delete();
+                            records.remove(record);
+                        }
+                    });
+                }
+
+                private void handleEditHealthRecord ( int index, ObservableList<HealthRecord > records){
+                    HealthRecord record = records.get(index);
+                    openHealthRecordEditor(record);
+                }
+
+                private void openHealthRecordEditor (HealthRecord record){
+                    try {
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/edit_health_record.fxml"));
+                        Stage stage = new Stage();
+                        stage.setScene(new Scene(loader.load()));
+                        HealthRecordController controller = loader.getController();
+                        controller.initData(record);
+                        stage.showAndWait();
+                        displayHealthRecords(getHealthRecords());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                        displayAlert("Error", "Could not open health record editor", Alert.AlertType.ERROR);
+                    }
+                }
+
+                private Button createButton (String imagePath){
+                    Button button = new Button();
+                    button.setStyle("-fx-background-color: transparent;");
+                    ImageView imageView = new ImageView(new Image(getClass().getResourceAsStream(imagePath)));
+                    imageView.setFitHeight(16);
+                    imageView.setFitWidth(16);
+                    button.setGraphic(imageView);
+                    return button;
+                }
+            }
+        };
+    };
+
+                // Breeding Record l
+  public ObservableList<BreedingRecord> getBreedingRecords () {
+        ObservableList<BreedingRecord> breedingRecords = FXCollections.observableArrayList();
+                    String query = "SELECT * FROM `breeding_record`";
+           try (Connection connection = DBConfig.getConnection();
+                         Statement statement = connection.createStatement();
+                         ResultSet resultSet = statement.executeQuery(query)) {
+               while (resultSet.next()) {
+                            BreedingRecord record = new BreedingRecord();
+                            Animal mother = new Animal();
+                            mother.setAnimalId(resultSet.getString("mother_id"));
+                            Animal father = new Animal();
+                            father.setAnimalId(resultSet.getString("father_id"));
+                            record.setBreeding_id(resultSet.getInt("breeding_id"));
+                            record.setMother(mother);
+                            record.setFather(father);
+                            record.setDate_of_service(resultSet.getDate("date_of_service"));
+                            record.setExpected_delivery_date(resultSet.getDate("expected_delivery_date"));
+                            record.setBirthType(resultSet.getString("birthType"));
+                            record.setMethod(resultSet.getString("method"));
+                            record.setPregnancy_status(resultSet.getBoolean("pregnancy_status"));
+                            record.setHealth_status(resultSet.getString("health_status"));
+                            breedingRecords.add(record);
+                        }
+                    } catch (Exception e) {
+                        displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+                    } finally {
+                        disconnect();
+                    }
+                    return records;
+                }
+            }
+
+    //public void displayBreedingRecords(ObservableList<BreedingRecord> breedingRecords) {
+    public void displayBreedingRecords(ObservableList<BreedingRecord> records) {
+        motherIdCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getMother() != null ? cellData.getValue().getMother().getAnimalId() : ""));
+        fatherIdCol.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getFather() != null ? cellData.getValue().getFather().getAnimalId() : ""));
+        serviceDateCol.setCellValueFactory(new PropertyValueFactory<>("date_of_service"));
+        expectedDeliveryDateCol.setCellValueFactory(new PropertyValueFactory<>("expected_delivery_date"));
+        breedingTypeCol.setCellValueFactory(new PropertyValueFactory<>("birthType"));
+
+        Callback<TableColumn<BreedingRecord, String>, TableCell<BreedingRecord, String>> cellFactory = param -> new TableCell<>() {
+            final Button editBtn = createButton("/images/edit.png");
+            final Button deleteBtn = createButton("/images/delete.png");
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    HBox buttons = new HBox(5, editBtn, deleteBtn);
+                    buttons.setAlignment(Pos.CENTER);
+                    setGraphic(buttons);
+
+                    deleteBtn.setOnAction(e -> handleDeleteBreedingRecord(getIndex(), breedingRecords));
+                    editBtn.setOnAction(e -> handleEditBreedingRecord(getIndex(), breedingRecords));
+                }
+            }
+        };
+
+        breedingRecordActionsCol.setCellFactory(cellFactory);
+        breedingRecordTable.setItems(breedingRecords);
+    }
+
+    private void handleDeleteBreedingRecord(int index, ObservableList<BreedingRecord> breedingRecords) {
+        BreedingRecord record = breedingRecords.get(index);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Are you sure you want to delete this breeding record?", ButtonType.YES, ButtonType.NO);
+        alert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.YES) {
+                record.delete();
+                breedingRecords.remove(record);
+            }
+        });
+    }
+
+    private void handleEditBreedingRecord(int index, ObservableList<BreedingRecord> breedingRecords) {
+        BreedingRecord record = breedingRecords.get(index);
+        openBreedingRecordEditor(record);
+    }
+
+    private void openBreedingRecordEditor(BreedingRecord record) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/edit_breeding_record.fxml"));
+            Stage stage = new Stage();
+            stage.setScene(new Scene(loader.load()));
+            BreedingRecordController controller = loader.getController();
+            controller.initData(record);
+            stage.showAndWait();
+            displayBreedingRecords(getBreedingRecords());
+        } catch (IOException e) {
+            e.printStackTrace();
+            displayAlert("Error", "Could not open breeding record editor", Alert.AlertType.ERROR);
+        }
+    }
+//get all the vaccinations
+public void displayVaccinations(ObservableList<Vaccination> vaccinations) {
+    ResponsibleNameCol.setCellValueFactory(new PropertyValueFactory<>("administered_by"));
+    animalIdCol.setCellValueFactory(new PropertyValueFactory<>("animal_id"));
+    vaccinationDateCol.setCellValueFactory(new PropertyValueFactory<>("vaccination_date"));
+
+    vaccineNameCol.setCellValueFactory(new PropertyValueFactory<>("vaccination_name"));
+    // Add new columns for dose and next_due_date
+    ResponsibleNameCol.setCellValueFactory(new PropertyValueFactory<>("administered_by"));
+    TableColumn<Vaccination, String> doseCol = new TableColumn<>("Dose");
+    doseCol.setCellValueFactory(new PropertyValueFactory<>("dose"));
+
+    vaccinationDateCol.setCellValueFactory(new PropertyValueFactory<>("vaccination_date"));
+
+    // Add new columns for dose and next_due_date if required
+    TableColumn<Vaccination, String> nextDueDateCol = new TableColumn<>("Next Due Date");
+    TableColumn<Vaccination, String> doseCol = new TableColumn<>("Dose");
+    nextDueDateCol.setCellValueFactory(new PropertyValueFactory<>("next_due_date"));
+
+    doseCol.setCellValueFactory(new PropertyValueFactory<>("dose"));
+
+    vaccinationTable.getColumns().addAll(doseCol, nextDueDateCol);
+
+    TableColumn<Vaccination, String> nextDueDateCol = new TableColumn<>("Next Due Date");
+    nextDueDateCol.setCellValueFactory(new PropertyValueFactory<>("next_due_date"));
+
+    Callback<TableColumn<Vaccination, String>, TableCell<Vaccination, String>> cellFactory = (TableColumn<Vaccination, String> param) -> {
+        vaccinationTable.getColumns().addAll(doseCol, nextDueDateCol);
+
+        final TableCell<Vaccination, String> cell = new TableCell<Vaccination, String>() {
+            Image edit_img = new Image(getClass().getResourceAsStream("/images/edit.png"));
+            Callback<TableColumn<Vaccination, String>, TableCell<Vaccination, String>> cellFactory = (TableColumn<Vaccination, String> param) -> {
+                final Button edit_btn = new Button();
+                final TableCell<Vaccination, String> cell = new TableCell<Vaccination, String>() {
+                    Image delete_img = new Image(getClass().getResourceAsStream("/images/delete.png"));
+                    final Button delete_btn = new Button();
+
+                    @Override
+                    Image edit_img = new Image(getClass().getResourceAsStream("/images/edit.png"));
+                    final Button edit_btn = new Button();
+                    protected void updateItem(String item, boolean empty) {
+                        super.updateItem(item, empty);
+                        if (empty) {
+                            Image delete_img = new Image(getClass().getResourceAsStream("/images/delete.png"));
+                            setGraphic(null);
+                            setText(null);
+                        } else {
+                            final Button delete_btn = new Button();
+
+                            @Override
+                                    edit_btn.setStyle("-fx-background-color: transparent;-fx-cursor: hand;-fx-size:15px;");
+                            protected void updateItem(String item, boolean empty) {
+                                super.updateItem(item, empty);
+                                if (empty) {
+                                    ImageView iv = new ImageView(edit_img);
+                                    iv.setPreserveRatio(true);
+                                    setGraphic(null);
+                                    setText(null);
+                                } else {
+                                    iv.setSmooth(true);
+                                    iv.setCache(true);
+                                    edit_btn.setStyle("-fx-background-color: transparent;-fx-cursor: hand;-fx-size:15px;");
+                                    edit_btn.setGraphic(iv);
+
+                                    ImageView iv = new ImageView(edit_img);
+                                    iv.setPreserveRatio(true);
+                                    delete_btn.setStyle("-fx-background-color: transparent;-fx-cursor: hand;-fx-size:15px;");
+                                    iv.setSmooth(true);
+                                    iv.setCache(true);
+                                    ImageView iv2 = new ImageView(delete_img);
+                                    iv2.setPreserveRatio(true);
+                                    edit_btn.setGraphic(iv);
+
+                                    iv2.setSmooth(true);
+                                    iv2.setCache(true);
+                                    delete_btn.setGraphic(iv2);
+
+                                    delete_btn.setStyle("-fx-background-color: transparent;-fx-cursor: hand;-fx-size:15px;");
+                                    ImageView iv2 = new ImageView(delete_img);
+                                    HBox managebtn = new HBox(edit_btn, delete_btn);
+                                    managebtn.setStyle("-fx-alignment:center");
+                                    iv2.setPreserveRatio(true);
+                                    iv2.setSmooth(true);
+                                    iv2.setCache(true);
+                                    HBox.setMargin(edit_btn, new Insets(1, 1, 0, 3));
+                                    delete_btn.setGraphic(iv2);
+
+                                    HBox managebtn = new HBox(edit_btn, delete_btn);
+                                    managebtn.setStyle("-fx-alignment:center");
+                                    HBox.setMargin(delete_btn, new Insets(1, 1, 0, 2));
+
+                                    setGraphic(managebtn);
+                                    setText(null);
+
+                                    HBox.setMargin(edit_btn, new Insets(1, 1, 0, 3));
+                                    delete_btn.setOnMouseClicked((MouseEvent event) -> {
+                                        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                                        alert.setTitle("Delete");
+                                        HBox.setMargin(delete_btn, new Insets(1, 1, 0, 2));
+
+                                        setGraphic(managebtn);
+                                        setText(null);
+
+                                        alert.setHeaderText("Are you sure you want to delete this vaccination?");
+                                        int index = getIndex();
+                                        delete_btn.setOnMouseClicked((MouseEvent event) -> {
+                                            Vaccination vaccination = vaccinations.get(index);
+                                            Optional<ButtonType> result = alert.showAndWait();
+                                            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                                            alert.setTitle("Delete");
+                                            if (result.isPresent() && result.get() == ButtonType.OK) {
+                                                try {
+                                                    vaccination.delete();
+                                                    alert.setHeaderText("Are you sure you want to delete this vaccination?");
+                                                    int index = getIndex();
+                                                    Vaccination vaccination = vaccinations.get(index);
+                                                    Optional<ButtonType> result = alert.showAndWait();
+                                                    displayVaccinations(isSearchingForVaccinations ? vaccinations : getVaccinations());
+                                                } catch (Exception e) {
+                                                    if (result.isPresent() && result.get() == ButtonType.OK) {
+                                                        try {
+                                                            vaccination.delete();
+                                                            displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+                                                        }
+                                                    }
+                                                });
+
+                                                displayVaccinations(isSearchingForVaccinations ? vaccinations : getVaccinations());
+                                            } catch (Exception e) {
+                                                edit_btn.setOnMouseClicked((MouseEvent event) -> {
+                                                    int index = getIndex();
+                                                    Vaccination vaccination = vaccinations.get(index);
+                                                    String url = "popups/add_new_vaccination.fxml";
+                                                    displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+                                                }
+                                            }
+                                        });
+
+                                        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource(url));
+                                        Scene scene = null;
+                                        try {
+                                            edit_btn.setOnMouseClicked((MouseEvent event) -> {
+                                                int index = getIndex();
+                                                Vaccination vaccination = vaccinations.get(index);
+                                                String url = "popups/add_new_vaccination.fxml";
+                                                scene = new Scene(fxmlLoader.load());
+                                            } catch (IOException e) {
+                                                e.printStackTrace();
+                                            }
+                                            FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource(url));
+                                            Scene scene = null;
+                                            try {
+                                                VaccinationController controller = fxmlLoader.getController();
+                                                controller.initData(vaccination);
+                                                scene = new Scene(fxmlLoader.load());
+                                            } catch (IOException e) {
+                                                e.printStackTrace();
+                                            }
+                                            Stage stage = new Stage();
+                                            stage.getIcons().add(new Image("file:src/main/resources/images/logo.png"));
+                                            stage.setResizable(false);
+                                            stage.setScene(scene);
+                                            centerScreen(stage);
+                                            stage.show();
+                                            VaccinationController controller = fxmlLoader.getController();
+                                            controller.initData(vaccination);
+                                        });
+                                    }
+                                }
+                            };
+                            return cell;
+                        };
+
+                        vaccinationActions.setCellFactory(cellFactory);
+                        Stage stage = new Stage();
+                        stage.getIcons().add(new Image("file:src/main/resources/images/logo.png"));
+                        stage.setResizable(false);
+                        stage.setScene(scene);
+                        centerScreen(stage);
+                        stage.show();
+                        vaccinationTable.setItems(vaccinations);
+                    }
+
+                }
+            }
+        }
+    }
+}
+public ObservableList<Vaccination> getVaccination() {
+    ObservableList<Vaccination> vaccinations = FXCollections.observableArrayList();
+    ObservableList<Vaccination> vaccinations = FXCollections.observableArrayList();
+    String query = "SELECT * FROM `vaccination`";
+    try (Connection connection = DBConfig.getConnection();
+         Statement statement = connection.createStatement();
+         String query = "SELECT * FROM `vaccination`";
+    try (Connection connection = DBConfig.getConnection();
+         ResultSet resultSet = statement.executeQuery(query)) {
+        while (resultSet.next()) {
+            Statement statement = connection.createStatement();
+            Vaccination vaccination = new Vaccination();
+            ResultSet resultSet = statement.executeQuery(query)) {
+                while (resultSet.next()) {
+                    vaccination.setVaccination_id(resultSet.getInt("vaccination_id"));
+                    Vaccination vaccination = new Vaccination();
+                    vaccination.setAnimal_id(resultSet.getString("animal_id"));
+                    vaccination.setVaccination_id(resultSet.getInt("vaccination_id"));
+                    vaccination.setVaccination_name(resultSet.getString("vaccination_name"));
+                    vaccination.setAnimal_id(resultSet.getString("animal_id"));
+                    vaccination.setAdministered_by(resultSet.getInt("administered_by"));
+                    vaccination.setVaccination_name(resultSet.getString("vaccination_name"));
+
+                    Employee administeredBy = new Employee();
+                    vaccination.setDose(resultSet.getBigDecimal("dose"));
+                    administeredBy.setEmployeeID(resultSet.getInt("administered_by"));
+                    vaccination.setVaccination_date(resultSet.getDate("vaccination_date"));
+                    vaccination.setAdministered_by(administeredBy);
+
+                    vaccination.setNext_due_date(resultSet.getDate("next_due_date"));
+                    vaccination.setVaccination_date(resultSet.getDate("vaccination_date"));
+                    vaccinations.add(vaccination);
+                }
+            } catch (Exception e) {
+                vaccination.setNextDueDate(resultSet.getDate("next_due_date"));
+                displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+            } finally {
+                disconnect();
+                vaccinations.add(vaccination);
+            }
+        }
+        return vaccinations;
+    }
+
+    // Feed Schedule logic
+// Fetch all feed schedules with joined feed and employee info
+    public ObservableList<FeedSchedule> getFeedSchedules() {
+        ObservableList<FeedSchedule> schedules = FXCollections.observableArrayList();
+        String query = "SELECT fs.*, fi.FeedName, e.name as employee_name FROM feed_schedule fs " +
+                "LEFT JOIN FeedInventory fi ON fs.Feed_id = fi.Feed_id " +
+                "LEFT JOIN Employees e ON fs.Employee_id = e.Employee_id " +
+                "ORDER BY fs.Schedule_id ASC";
+        try {
+            Connection connection = getConnection();
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(query);
+            while (resultSet.next()) {
+                FeedSchedule feedSchedule = new FeedSchedule();
+                feedSchedule.setScheduleId(resultSet.getInt("Schedule_id"));
+                feedSchedule.setAnimalId(resultSet.getString("Animal_id"));
+                feedSchedule.setFeedId(resultSet.getInt("Feed_id"));
+                feedSchedule.setFeedName(resultSet.getString("FeedName"));
+                feedSchedule.setDate(resultSet.getDate("Date"));
+                feedSchedule.setQuantityGiven(resultSet.getDouble("Quantity_given"));
+                feedSchedule.setEmployeeId(resultSet.getInt("Employee_id"));
+                feedSchedule.setTimeSlot(resultSet.getString("Time_slot"));
+                feedSchedule.setCreatedAt(resultSet.getTimestamp("created_at"));
+                feedSchedule.setUpdatedAt(resultSet.getTimestamp("updated_at"));
+                schedules.add(feedSchedule);
+            }
+        } catch (Exception e) {
+            displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+        } finally {
+            disconnect();
+        }
+        return schedules;
+    }
+public void displayFeedSchedules(ObservableList<FeedSchedule> schedules) {
+    animalIdColFS.setCellValueFactory(new PropertyValueFactory<>("animalId"));
+    feedNameColFS.setCellValueFactory(new PropertyValueFactory<>("feedName"));
+    dateColFS.setCellValueFactory(new PropertyValueFactory<>("date"));
+    quantityColFS.setCellValueFactory(new PropertyValueFactory<>("quantityGiven"));
+    employeeColFS.setCellValueFactory(new PropertyValueFactory<>("employeeId")); // Optional: show name instead
+    timeSlotColFS.setCellValueFactory(new PropertyValueFactory<>("timeSlot"));
+
+    feedScheduleActionsCol.setCellFactory(param -> {
+        return new TableCell<FeedSchedule, String>() {
+            final Button edit_btn = createImageButton("/images/edit.png");
+            final Button delete_btn = createImageButton("/images/delete.png");
+
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    HBox managebtn = new HBox(edit_btn, delete_btn);
+                    managebtn.setStyle("-fx-alignment:center");
+                    HBox.setMargin(edit_btn, new Insets(1, 1, 0, 3));
+                    HBox.setMargin(delete_btn, new Insets(1, 1, 0, 2));
+                    setGraphic(managebtn);
+                    setText(null);
+
+                    int index = getIndex();
+
+                    delete_btn.setOnMouseClicked(event -> {
+                        FeedSchedule feedSchedule = schedules.get(index);
+                        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+                        alert.setTitle("Delete");
+                        alert.setHeaderText("Are you sure you want to delete this feed schedule?");
+                        Optional<ButtonType> result = alert.showAndWait();
+                        if (result.isPresent() && result.get() == ButtonType.OK) {
+                            try {
+                                feedSchedule.delete();
+                                displayFeedSchedules(getFeedSchedules());
+                            } catch (Exception e) {
+                                displayAlert("Error", e.getMessage(), Alert.AlertType.ERROR);
+                            }
+                        }
+                    });
+
+                    edit_btn.setOnMouseClicked(event -> {
+                        FeedSchedule feedSchedule = schedules.get(index);
+                        try {
+                            FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("popups/update_feed_schedule.fxml"));
+                            Scene scene = new Scene(fxmlLoader.load());
+                            Stage stage = new Stage();
+                            stage.getIcons().add(new Image("file:src/main/resources/images/logo.png"));
+                            stage.setResizable(false);
+                            stage.setScene(scene);
+                            centerScreen(stage);
+                            UpdateFeedScheduleController controller = fxmlLoader.getController();
+                            controller.initData(feedSchedule);
+                            stage.show();
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    });
+                }
+            }
+        };
+    });
+
+    FeedScheduleTable.setItems(schedules);
+}
+
+private Button createImageButton(String path) {
+    Image image = new Image(getClass().getResourceAsStream(path));
+    ImageView imageView = new ImageView(image);
+    imageView.setPreserveRatio(true);
+    imageView.setSmooth(true);
+    imageView.setCache(true);
+    Button button = new Button();
+    button.setStyle("-fx-background-color: transparent; -fx-cursor: hand;");
+    button.setGraphic(imageView);
+    return button;
+}
+public ObservableList<BreedingRecord> searchForBreedingRecords(String searchClause) {
+    ObservableList<BreedingRecord> breedingRecords = FXCollections.observableArrayList();
+    String query = "SELECT * FROM `breeding_record` WHERE `mother_id` LIKE '%" + searchClause + "%' " +
+            "OR `father_id` LIKE '%" + searchClause + "%' OR `birthType` LIKE '%" + searchClause + "%' ORDER BY `created_at` DESC ";
+    try {
+        ResultSet resultSet = getConnection().prepareStatement(query).executeQuery();
+        while (resultSet.next()) {
+            BreedingRecord record = new BreedingRecord();
+            Animal mother = new Animal(); mother.setAnimalId(resultSet.getString("mother_id"));
+            Animal father = new Animal(); father.setAnimalId(resultSet.getString("father_id"));
+            record.setBreeding_id(resultSet.getInt("breeding_id"));
+            record.setMother(mother);
+            record.setFather(father);
+            record.setDate_of_service(resultSet.getDate("date_of_service"));
+            record.setExpected_delivery_date(resultSet.getDate("expected_delivery_date"));
+            record.setBirthType(resultSet.getString("birthType"));
+            record.setMethod(resultSet.getString("method"));
+            record.setPregnancy_status(resultSet.getBoolean("pregnancy_status"));
+            record.setHealth_status(resultSet.getString("health_status"));
+            record.setConfirmed_pregnancy(resultSet.getBoolean("confirmed_pregnancy"));
+            record.setActual_delivery_date(resultSet.getDate("actual_delivery_date"));
+            breedingRecords.add(record);
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    } finally {
+        disconnect();
+    }
+    return breedingRecords;
+}
+public ObservableList<Vaccination> searchForVaccinations(String searchClause) {
+    ObservableList<Vaccination> vaccinations = FXCollections.observableArrayList();
+    String query = "SELECT * FROM `vaccination` WHERE `animal_id` LIKE '%" + searchClause + "%' " +
+            "OR `vaccine_id` IN (SELECT id FROM stocks WHERE name LIKE '%" + searchClause + "%') " +
+            "OR `responsible_id` IN (SELECT id FROM users WHERE first_name LIKE '%" + searchClause + "%' OR last_name LIKE '%" + searchClause + "%')";
+    try {
+        ResultSet resultSet = getConnection().prepareStatement(query).executeQuery();
+        while (resultSet.next()) {
+            Vaccination vaccination = new Vaccination();
+            vaccination.setId(resultSet.getInt("id"));
+            vaccination.setAnimal_id(resultSet.getString("animal_id"));
+            vaccination.setResponsible_id(resultSet.getInt("responsible_id"));
+            vaccination.setVaccine_id(resultSet.getInt("vaccine_id"));
+            vaccination.setVaccination_date(resultSet.getDate("vaccination_date"));
+            vaccination.setUpdated_at(resultSet.getTimestamp("updated_at"));
+            vaccination.setCreated_at(resultSet.getTimestamp("created_at"));
+            vaccinations.add(vaccination);
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    } finally {
+        disconnect();
+    }
+    return vaccinations;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+    // ...existing code for vaccinationSearch, feedScheduleSearch...
+}

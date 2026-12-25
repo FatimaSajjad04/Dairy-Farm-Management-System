@@ -1,0 +1,152 @@
+package com.dfms.dairy_farm_management_system.models;
+
+import com.dfms.dairy_farm_management_system.connection.DBConfig;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+
+import static com.dfms.dairy_farm_management_system.connection.DBConfig.disconnect;
+import static com.dfms.dairy_farm_management_system.connection.DBConfig.getConnection;
+
+public class feedInventory extends BaseModelClass implements Model {
+   private int feed_id;
+   private String feedName;
+   private int quantity;
+   private double costPerUnit;
+   private String category;
+   private java.sql.Date purchaseDate;
+   private java.sql.Date expiryDate;
+
+
+   public int getFeed_id() {
+       return feed_id;
+   }
+
+   public void setFeed_id(int feed_id) {
+       this.feed_id = feed_id;
+   }
+
+   public String getFeedName() {
+       return feedName;
+   }
+
+   public void setFeedName(String feedName) {
+       this.feedName = feedName;
+   }
+
+   public int getQuantity() {
+       return quantity;
+   }
+
+   public void setQuantity(int quantity) {
+       this.quantity = quantity;
+   }
+
+   public double getCostPerUnit() {
+       return costPerUnit;
+   }
+
+   public void setCostPerUnit(double costPerUnit) {
+       this.costPerUnit = costPerUnit;
+   }
+
+   public String getCategory() {
+       return category;
+   }
+
+   public void setCategory(String category) {
+       this.category = category;
+   }
+
+   public java.sql.Date getPurchaseDate() {
+       return purchaseDate;
+   }
+
+   public void setPurchaseDate(java.sql.Date purchaseDate) {
+       this.purchaseDate = purchaseDate;
+   }
+
+
+   public java.sql.Date getExpiryDate() {
+       return expiryDate;
+   }
+
+   public void setExpiryDate(java.sql.Date expiryDate) {
+       this.expiryDate = expiryDate;
+   }
+
+
+   @Override
+   public boolean save() {
+       String query = "INSERT INTO `FeedInventory` (FeedName, quantity, CostPerUnit, Category, PurchaseDate, created_at, ExpiryDate, updated_at) " +
+               "VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
+       try {
+           Connection connection = getConnection();
+           PreparedStatement statement = connection.prepareStatement(query);
+
+           statement.setString(1, feedName);
+           statement.setInt(2, quantity);
+           statement.setDouble(3, costPerUnit);
+           statement.setString(4, category);
+           statement.setDate(5, purchaseDate);
+           statement.setTimestamp(6, getCreatedAt());
+           statement.setDate(7, expiryDate);
+           statement.setTimestamp(8, getUpdatedAt());
+
+           return statement.executeUpdate() != 0;
+       } catch (SQLException e) {
+           e.printStackTrace();
+       } finally {
+           disconnect();
+       }
+       return false;
+   }
+
+   @Override
+   public boolean update() {
+       setUpdatedAt(Timestamp.valueOf(LocalDateTime.now()));
+       String query = "UPDATE `FeedInventory` SET " +
+               "FeedName = ?, quantity = ?, CostPerUnit = ?, Category = ?, PurchaseDate = ?, ExpiryDate = ?, updated_at = ? " +
+               "WHERE feed_id = ?";
+       try {
+           Connection connection = getConnection();
+           PreparedStatement statement = connection.prepareStatement(query);
+
+           statement.setString(1, feedName);
+           statement.setInt(2, quantity);
+           statement.setDouble(3, costPerUnit);
+           statement.setString(4, category);
+           statement.setDate(5, purchaseDate);
+           statement.setDate(6, expiryDate);
+           statement.setTimestamp(7, getUpdatedAt());
+           statement.setInt(8, feed_id);
+
+           return statement.executeUpdate() != 0;
+       } catch (SQLException e) {
+           e.printStackTrace();
+       } finally {
+           disconnect();
+       }
+       return false;
+   }
+
+   @Override
+   public boolean delete() {
+       String query = "DELETE FROM `FeedInventory` WHERE feed_id = ?";
+       try {
+           Connection connection = getConnection();
+           PreparedStatement statement = connection.prepareStatement(query);
+           statement.setInt(1, feed_id);
+           return statement.executeUpdate() != 0;
+       } catch (SQLException e) {
+           e.printStackTrace();
+       } finally {
+           disconnect();
+       }
+       return false;
+   }
+}
+

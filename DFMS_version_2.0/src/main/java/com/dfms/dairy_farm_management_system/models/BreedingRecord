@@ -1,0 +1,211 @@
+package com.dfms.dairy_farm_management_system.models;
+
+import com.dfms.dairy_farm_management_system.connection.DBConfig;
+
+import java.sql.*;
+import java.time.LocalDateTime;
+
+import static com.dfms.dairy_farm_management_system.connection.DBConfig.disconnect;
+
+public class BreedingRecord implements Model {
+    private int breeding_id;
+    private String mother_id;
+    private String father_id;
+    private int handled_by;
+    private boolean pregnancy_status;
+    private String health_status;
+    private Date date_of_service;
+    private String birthType;
+    private Date expected_delivery_date;
+    private String method;
+    private Timestamp created_at;
+    private Timestamp updated_at;
+
+    public BreedingRecord() {
+        created_at = Timestamp.valueOf(LocalDateTime.now());
+        updated_at = Timestamp.valueOf(LocalDateTime.now());
+    }
+
+    // Getters and Setters
+
+    public int getBreeding_id() {
+        return breeding_id;
+    }
+
+    public void setBreeding_id(int breeding_id) {
+        this.breeding_id = breeding_id;
+    }
+
+    public String getMother_id() {
+        return mother_id;
+    }
+
+    public void setMother_id(String mother_id) {
+        this.mother_id = mother_id;
+    }
+
+    public String getFather_id() {
+        return father_id;
+    }
+
+    public void setFather_id(String father_id) {
+        this.father_id = father_id;
+    }
+
+    public int getHandled_by() {
+        return handled_by;
+    }
+
+    public void setHandled_by(int handled_by) {
+        this.handled_by = handled_by;
+    }
+
+    public boolean isPregnancy_status() {
+        return pregnancy_status;
+    }
+
+    public void setPregnancy_status(boolean pregnancy_status) {
+        this.pregnancy_status = pregnancy_status;
+    }
+
+    public String getHealth_status() {
+        return health_status;
+    }
+
+    public void setHealth_status(String health_status) {
+        this.health_status = health_status;
+    }
+
+    public Date getDate_of_service() {
+        return date_of_service;
+    }
+
+    public void setDate_of_service(Date date_of_service) {
+        this.date_of_service = date_of_service;
+    }
+
+    public String getBirthType() {
+        return birthType;
+    }
+
+    public void setBirthType(String birthType) {
+        this.birthType = birthType;
+    }
+
+    public Date getExpected_delivery_date() {
+        return expected_delivery_date;
+    }
+
+    public void setExpected_delivery_date(Date expected_delivery_date) {
+        this.expected_delivery_date = expected_delivery_date;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public void setMethod(String method) {
+        this.method = method;
+    }
+
+    public Timestamp getCreated_at() {
+        return created_at;
+    }
+
+    public void setCreated_at(Timestamp created_at) {
+        this.created_at = created_at;
+    }
+
+    public Timestamp getUpdated_at() {
+        return updated_at;
+    }
+
+    public void setUpdated_at(Timestamp updated_at) {
+        this.updated_at = updated_at;
+    }
+
+    @Override
+    public boolean save() {
+        String query = "INSERT INTO `breeding_record` (`mother_id`, `father_id`, `handled_by`, `pregnancy_status`, `health_status`, `date_of_service`, `birthType`, `expected_delivery_date`, `method`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try {
+            Connection connection = DBConfig.getConnection();
+            PreparedStatement ps = connection.prepareStatement(query);
+
+            ps.setString(1, mother_id);
+            ps.setString(2, father_id);
+            ps.setInt(3, handled_by);
+            ps.setBoolean(4, pregnancy_status);
+            ps.setString(5, health_status);
+            ps.setDate(6, date_of_service);
+            ps.setString(7, birthType);
+            ps.setDate(8, expected_delivery_date);
+            ps.setString(9, method);
+            ps.setTimestamp(10, created_at);
+            ps.setTimestamp(11, updated_at);
+
+            return ps.executeUpdate() != 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            disconnect();
+        }
+    }
+
+    @Override
+    public boolean update() {
+        this.updated_at = Timestamp.valueOf(LocalDateTime.now());
+        String query = "UPDATE `breeding_record` SET " +
+                "`mother_id` = ?, " +
+                "`father_id` = ?, " +
+                "`handled_by` = ?, " +
+                "`pregnancy_status` = ?, " +
+                "`health_status` = ?, " +
+                "`date_of_service` = ?, " +
+                "`birthType` = ?, " +
+                "`expected_delivery_date` = ?, " +
+                "`method` = ?, " +
+                "`updated_at` = ? " +
+                "WHERE `breeding_id` = ?";
+        try {
+            Connection connection = DBConfig.getConnection();
+            PreparedStatement ps = connection.prepareStatement(query);
+
+            ps.setString(1, mother_id);
+            ps.setString(2, father_id);
+            ps.setInt(3, handled_by);
+            ps.setBoolean(4, pregnancy_status);
+            ps.setString(5, health_status);
+            ps.setDate(6, date_of_service);
+            ps.setString(7, birthType);
+            ps.setDate(8, expected_delivery_date);
+            ps.setString(9, method);
+            ps.setTimestamp(10, updated_at);
+            ps.setInt(11, breeding_id);
+
+            return ps.executeUpdate() != 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            disconnect();
+        }
+    }
+
+    @Override
+    public boolean delete() {
+        String query = "DELETE FROM `breeding_record` WHERE `breeding_id` = ?";
+        try {
+            Connection connection = DBConfig.getConnection();
+            PreparedStatement ps = connection.prepareStatement(query);
+            ps.setInt(1, breeding_id);
+
+            return ps.executeUpdate() != 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            disconnect();
+        }
+    }
+}

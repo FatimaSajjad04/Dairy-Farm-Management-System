@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.text.Text?>
+
+<VBox spacing="20" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.dfms.dairy_farm_management_system.controllers.MilkProductionController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <!-- Header -->
+    <Text style="-fx-font-size: 24px; -fx-font-weight: bold;" text="Milk Production Management"/>
+
+    <!-- Form Section -->
+    <VBox spacing="10" style="-fx-background-color: #f5f5f5; -fx-padding: 15; -fx-background-radius: 5;">
+        <Label fx:id="header" text="Add Milk Production" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+        <GridPane hgap="10" vgap="10">
+            <Label text="Employee ID:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+            <TextField fx:id="employeeIdInput" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+            <Label text="Production Date:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+            <DatePicker fx:id="productionDateInput" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+            <Label text="Morning Milk (L):" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+            <TextField fx:id="morningMilkInput" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+            <Label text="Evening Milk (L):" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+            <TextField fx:id="eveningMilkInput" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        </GridPane>
+
+        <HBox spacing="10" alignment="CENTER_RIGHT">
+            <Button fx:id="addOrUpdateButton" text="Add" onAction="#handleSave" style="-fx-background-color: #4CAF50; -fx-text-fill: white;"/>
+            <Button text="Clear" onAction="#handleAdd" style="-fx-background-color: #f44336; -fx-text-fill: white;"/>
+        </HBox>
+    </VBox>
+
+    <!-- Table Section -->
+    <TableView fx:id="milkProductionTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn text="ID" fx:id="idColumn" prefWidth="50"/>
+            <TableColumn text="Employee ID" fx:id="employeeIdColumn" prefWidth="100"/>
+            <TableColumn text="Date" fx:id="dateColumn" prefWidth="120"/>
+            <TableColumn text="Morning (L)" fx:id="morningColumn" prefWidth="100"/>
+            <TableColumn text="Evening (L)" fx:id="eveningColumn" prefWidth="100"/>
+            <TableColumn text="Total (L)" fx:id="totalColumn" prefWidth="100"/>
+        </columns>
+    </TableView>
+</VBox>

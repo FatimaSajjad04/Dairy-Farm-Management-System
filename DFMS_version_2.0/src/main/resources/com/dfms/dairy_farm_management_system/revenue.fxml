@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox spacing="10" xmlns:fx="http://javafx.com/fxml" fx:controller="com.dfms.dairy_farm_management_system.controllers.RevenueController">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Revenue Management" style="-fx-font-size: 24px; -fx-font-weight: bold;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Back to Dashboard" onAction="#handleBackToDashboard"/>
+    </HBox>
+
+    <!-- Summary Section -->
+    <HBox spacing="20" alignment="CENTER">
+        <Label fx:id="totalRevenueLabel" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+        <Label fx:id="totalSalesLabel" style="-fx-font-size: 16px;"/>
+        <Label fx:id="totalFeedCostsLabel" style="-fx-font-size: 16px;"/>
+    </HBox>
+
+    <!-- Search and Export Section -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="search_input" promptText="Search by category..."/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ComboBox fx:id="export_combo" promptText="Export to..."/>
+    </HBox>
+
+    <!-- Input Form -->
+    <GridPane hgap="10" vgap="10">
+        <Label text="Sale ID:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <ComboBox fx:id="saleIdComboBox" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+        <Label text="Feed ID:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <ComboBox fx:id="feedIdComboBox" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+        <Label text="Date:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <DatePicker fx:id="datePicker" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+        <Label text="Category:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <ComboBox fx:id="categoryComboBox" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+        <Label text="Amount:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <TextField fx:id="amountField" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+        <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="5">
+            <Button text="Save" onAction="#handleSave"/>
+            <Button text="Update" onAction="#handleUpdate"/>
+            <Button text="Delete" onAction="#handleDelete"/>
+            <Button text="Clear" onAction="#handleClear"/>
+        </HBox>
+    </GridPane>
+
+    <!-- Revenue Table -->
+    <TableView fx:id="revenueTable" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="revenueIdColumn" text="Revenue ID" prefWidth="100"/>
+            <TableColumn fx:id="saleIdColumn" text="Sale ID" prefWidth="100"/>
+            <TableColumn fx:id="feedIdColumn" text="Feed ID" prefWidth="100"/>
+            <TableColumn fx:id="dateColumn" text="Date" prefWidth="150"/>
+            <TableColumn fx:id="categoryColumn" text="Category" prefWidth="150"/>
+            <TableColumn fx:id="amountColumn" text="Amount" prefWidth="150"/>
+        </columns>
+    </TableView>
+</VBox>
