@@ -1,0 +1,42 @@
+# Maven and Java build output
+target/
+out/
+build/
+*.class
+*.jar
+
+# IDE and editor state
+.idea/
+.vscode/
+*.iml
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+config-local.properties
+secrets/
+
+# Local database files, exports, and backups
+database/
+database-data/
+db-data/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.dump.sql
+*.backup
+*.backup.sql
+*.sql.gz
+*.sql.zip
+
+# Logs and operating-system files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
