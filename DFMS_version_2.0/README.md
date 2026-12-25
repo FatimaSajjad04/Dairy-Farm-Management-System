@@ -6,6 +6,14 @@ A desktop application built with Java, JavaFX, and MySQL for centralizing daily 
 
 Watch the project demo on [YouTube](https://youtu.be/lUby4jmucPw).
 
+
+https://github.com/user-attachments/assets/085098ac-1722-48d2-980e-13dc9f7eaef1
+
+
+
+
+
+
 ## Features
 
 ### Dashboard
